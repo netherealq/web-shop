@@ -1,0 +1,37 @@
+name: Backend foundation
+on:
+  pull_request:
+    paths:
+      - "backend/**"
+      - "compose.yaml"
+      - ".github/workflows/backend.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: local_ci_postgres_123
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: LocalCiAdmin12345
+      BASE_URL: http://localhost:7001
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start disposable database and API
+        run: docker compose up -d --build
+      - name: Wait for health
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:7001/health; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Check authentication and administrative user routes
+        run: node backend/tests/auth-smoke.mjs
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Remove disposable database
+        if: always()
+        run: docker compose down -v
