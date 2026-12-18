@@ -1,0 +1,1705 @@
+openapi: 3.0.3
+info:
+  title: Причал — контракт frontend/backend
+  version: 0.1.0
+  description: Навчальна симуляція. Контракт відтворено з frontend; x-implementation-status позначає реалізовані або заплановані
+    операції. Фактичний OpenAPI сервера /openapi/v1.json містить лише реалізовані маршрути.
+servers:
+- url: http://localhost:7001/api
+paths:
+  /auth/register:
+    post:
+      summary: Register
+      tags:
+      - Auth
+      x-implementation-status: implemented-smoke-tested
+      security: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+  /auth/login:
+    post:
+      summary: Login
+      tags:
+      - Auth
+      x-implementation-status: implemented-smoke-tested
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+  /auth/me:
+    get:
+      summary: Current profile
+      tags:
+      - Auth
+      x-implementation-status: implemented-smoke-tested
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /auth/change-password:
+    post:
+      summary: Change password
+      tags:
+      - Auth
+      x-implementation-status: implemented-smoke-tested
+      security:
+      - Bearer: []
+      responses:
+        '204':
+          description: Success
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '429':
+          description: Rate limited
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePassword'
+  /auth/logout:
+    post:
+      summary: Revoke current session
+      tags:
+      - Auth
+      x-implementation-status: implemented-smoke-tested
+      security:
+      - Bearer: []
+      responses:
+        '204':
+          description: Success
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/users:
+    get:
+      summary: List users
+      tags:
+      - Admin users
+      x-implementation-status: implemented-smoke-tested
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminUser'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - active
+          - blocked
+  /admin/users/{id}/block:
+    post:
+      summary: Block user
+      tags:
+      - Admin users
+      x-implementation-status: implemented-smoke-tested
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlockReason'
+  /admin/users/{id}/unblock:
+    post:
+      summary: Unblock user
+      tags:
+      - Admin users
+      x-implementation-status: implemented-smoke-tested
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /ads:
+    get:
+      summary: List market ads
+      tags:
+      - Ads
+      x-implementation-status: planned
+      security: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ad'
+      parameters:
+      - name: side
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - buy
+          - sell
+      - name: asset
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - USDT
+          - BTC
+          - ETH
+      - name: fiat
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - UAH
+          - USD
+          - EUR
+      - name: payment
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - Monobank
+          - ПриватБанк
+          - Wise
+          - SEPA
+          - Revolut
+      - name: amount
+        in: query
+        required: false
+        schema:
+          type: number
+    post:
+      summary: Create ad
+      tags:
+      - Ads
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ad'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAd'
+  /ads/mine:
+    get:
+      summary: Own ads
+      tags:
+      - Ads
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ad'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /ads/{id}:
+    patch:
+      summary: Change ad status
+      tags:
+      - Ads
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ad'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdStatus'
+    delete:
+      summary: Soft delete ad
+      tags:
+      - Ads
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '204':
+          description: Success
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /deals:
+    get:
+      summary: Own deals
+      tags:
+      - Deals
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Deal'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      summary: Create simulated deal
+      tags:
+      - Deals
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deal'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDeal'
+  /deals/{id}:
+    get:
+      summary: Get deal
+      tags:
+      - Deals
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deal'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /deals/{id}/pay:
+    post:
+      summary: Pay simulated deal
+      tags:
+      - Deals
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deal'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /deals/{id}/release:
+    post:
+      summary: Release simulated deal
+      tags:
+      - Deals
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deal'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /deals/{id}/cancel:
+    post:
+      summary: Cancel simulated deal
+      tags:
+      - Deals
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deal'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /deals/{id}/dispute:
+    post:
+      summary: Dispute simulated deal
+      tags:
+      - Deals
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deal'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DisputeRequest'
+  /deals/{id}/messages:
+    get:
+      summary: Read messages
+      tags:
+      - Chat
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Message'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    post:
+      summary: Send message
+      tags:
+      - Chat
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Message'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SendMessage'
+  /admin/stats:
+    get:
+      summary: Dashboard statistics
+      tags:
+      - Admin
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminStats'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/ads:
+    get:
+      summary: List all ads
+      tags:
+      - Admin
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ad'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - active
+          - closed
+  /admin/ads/{id}/close:
+    post:
+      summary: Close ad
+      tags:
+      - Admin
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ad'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /admin/deals:
+    get:
+      summary: List all deals
+      tags:
+      - Admin
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Deal'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - created
+          - paid
+          - released
+          - cancelled
+          - disputed
+  /admin/disputes:
+    get:
+      summary: List disputes
+      tags:
+      - Admin
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Deal'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /admin/disputes/{id}/resolve:
+    post:
+      summary: Resolve dispute
+      tags:
+      - Admin
+      x-implementation-status: planned
+      security:
+      - Bearer: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deal'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResolveDispute'
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: opaque
+  schemas:
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    Credentials:
+      type: object
+      properties:
+        username:
+          type: string
+          maxLength: 20
+        password:
+          type: string
+          format: password
+          maxLength: 64
+      required:
+      - username
+      - password
+    ChangePassword:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+          format: password
+        newPassword:
+          type: string
+          format: password
+      required:
+      - currentPassword
+      - newPassword
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+          maxLength: 20
+        role:
+          type: string
+          enum:
+          - user
+          - admin
+        createdAt:
+          type: string
+          format: date-time
+        deals:
+          type: integer
+          minimum: 0
+        rate:
+          type: integer
+          minimum: 0
+          maximum: 100
+          nullable: true
+        online:
+          type: boolean
+        blocked:
+          type: boolean
+        blockReason:
+          type: string
+          maxLength: 200
+          nullable: true
+      required:
+      - id
+      - username
+      - role
+      - createdAt
+      - deals
+      - rate
+      - online
+      - blocked
+      - blockReason
+    AdminUser:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+          maxLength: 20
+        role:
+          type: string
+          enum:
+          - user
+          - admin
+        createdAt:
+          type: string
+          format: date-time
+        deals:
+          type: integer
+          minimum: 0
+        rate:
+          type: integer
+          minimum: 0
+          maximum: 100
+          nullable: true
+        online:
+          type: boolean
+        blocked:
+          type: boolean
+        blockReason:
+          type: string
+          maxLength: 200
+          nullable: true
+        activeAds:
+          type: integer
+          minimum: 0
+      required:
+      - id
+      - username
+      - role
+      - createdAt
+      - deals
+      - rate
+      - online
+      - blocked
+      - blockReason
+      - activeAds
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+      required:
+      - token
+      - user
+    BlockReason:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 200
+      required:
+      - reason
+    CreateAd:
+      type: object
+      properties:
+        side:
+          type: string
+          enum:
+          - buy
+          - sell
+        asset:
+          type: string
+          enum:
+          - USDT
+          - BTC
+          - ETH
+        fiat:
+          type: string
+          enum:
+          - UAH
+          - USD
+          - EUR
+        price:
+          type: number
+        amount:
+          type: number
+        minLimit:
+          type: number
+        maxLimit:
+          type: number
+        paymentMethods:
+          type: array
+          items:
+            type: string
+            enum:
+            - Monobank
+            - ПриватБанк
+            - Wise
+            - SEPA
+            - Revolut
+        terms:
+          type: string
+          maxLength: 200
+      required:
+      - side
+      - asset
+      - fiat
+      - price
+      - amount
+      - minLimit
+      - maxLimit
+      - paymentMethods
+    AdStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - active
+          - closed
+      required:
+      - status
+    AdAuthor:
+      type: object
+      properties:
+        deals:
+          type: integer
+          minimum: 0
+        rate:
+          type: integer
+          minimum: 0
+          maximum: 100
+          nullable: true
+        online:
+          type: boolean
+      required:
+      - deals
+      - rate
+      - online
+    Ad:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        username:
+          type: string
+        side:
+          type: string
+          enum:
+          - buy
+          - sell
+        asset:
+          type: string
+          enum:
+          - USDT
+          - BTC
+          - ETH
+        fiat:
+          type: string
+          enum:
+          - UAH
+          - USD
+          - EUR
+        price:
+          type: number
+        amount:
+          type: number
+        minLimit:
+          type: number
+        maxLimit:
+          type: number
+        paymentMethods:
+          type: array
+          items:
+            type: string
+            enum:
+            - Monobank
+            - ПриватБанк
+            - Wise
+            - SEPA
+            - Revolut
+        terms:
+          type: string
+          maxLength: 200
+        status:
+          type: string
+          enum:
+          - active
+          - closed
+        createdAt:
+          type: string
+          format: date-time
+        author:
+          allOf:
+          - $ref: '#/components/schemas/AdAuthor'
+          nullable: true
+      required:
+      - id
+      - userId
+      - username
+      - side
+      - asset
+      - fiat
+      - price
+      - amount
+      - minLimit
+      - maxLimit
+      - paymentMethods
+      - terms
+      - status
+      - createdAt
+    CreateDeal:
+      type: object
+      properties:
+        adId:
+          type: string
+          format: uuid
+        amountFiat:
+          type: number
+        paymentMethod:
+          type: string
+          enum:
+          - Monobank
+          - ПриватБанк
+          - Wise
+          - SEPA
+          - Revolut
+      required:
+      - adId
+      - amountFiat
+    Deal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        adId:
+          type: string
+          format: uuid
+        buyerId:
+          type: string
+          format: uuid
+        buyerName:
+          type: string
+        sellerId:
+          type: string
+          format: uuid
+        sellerName:
+          type: string
+        asset:
+          type: string
+          enum:
+          - USDT
+          - BTC
+          - ETH
+        fiat:
+          type: string
+          enum:
+          - UAH
+          - USD
+          - EUR
+        price:
+          type: number
+        amountFiat:
+          type: number
+        amountCrypto:
+          type: number
+        paymentMethod:
+          type: string
+          enum:
+          - Monobank
+          - ПриватБанк
+          - Wise
+          - SEPA
+          - Revolut
+        status:
+          type: string
+          enum:
+          - created
+          - paid
+          - released
+          - cancelled
+          - disputed
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        dispute:
+          allOf:
+          - $ref: '#/components/schemas/Dispute'
+          nullable: true
+      required:
+      - id
+      - adId
+      - buyerId
+      - buyerName
+      - sellerId
+      - sellerName
+      - asset
+      - fiat
+      - price
+      - amountFiat
+      - amountCrypto
+      - paymentMethod
+      - status
+      - createdAt
+      - expiresAt
+      - dispute
+    Dispute:
+      type: object
+      properties:
+        openedBy:
+          type: string
+          format: uuid
+        reason:
+          type: string
+          maxLength: 500
+        openedAt:
+          type: string
+          format: date-time
+        resolution:
+          type: string
+          enum:
+          - release
+          - cancel
+          nullable: true
+        comment:
+          type: string
+          maxLength: 500
+          nullable: true
+        resolvedAt:
+          type: string
+          nullable: true
+          format: date-time
+      required:
+      - openedBy
+      - reason
+      - openedAt
+      - resolution
+      - comment
+      - resolvedAt
+    DisputeRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+      required:
+      - reason
+    ResolveDispute:
+      type: object
+      properties:
+        resolution:
+          type: string
+          enum:
+          - release
+          - cancel
+        comment:
+          type: string
+          maxLength: 500
+      required:
+      - resolution
+      - comment
+    Message:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        dealId:
+          type: string
+          format: uuid
+        authorId:
+          type: string
+          nullable: true
+          format: uuid
+        authorName:
+          type: string
+          nullable: true
+        system:
+          type: boolean
+        text:
+          type: string
+          maxLength: 500
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - dealId
+      - authorId
+      - authorName
+      - system
+      - text
+      - createdAt
+    SendMessage:
+      type: object
+      properties:
+        text:
+          type: string
+          maxLength: 500
+      required:
+      - text
+    AdminStats:
+      type: object
+      properties:
+        users:
+          type: integer
+          minimum: 0
+        blockedUsers:
+          type: integer
+          minimum: 0
+        activeAds:
+          type: integer
+          minimum: 0
+        activeDeals:
+          type: integer
+          minimum: 0
+        openDisputes:
+          type: integer
+          minimum: 0
+        completedDeals:
+          type: integer
+          minimum: 0
+        volume:
+          type: array
+          items:
+            type: object
+            properties:
+              fiat:
+                type: string
+                enum:
+                - UAH
+                - USD
+                - EUR
+              amount:
+                type: number
+              deals:
+                type: integer
+                minimum: 0
+            required:
+            - fiat
+            - amount
+            - deals
+        daily:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date
+              deals:
+                type: integer
+                minimum: 0
+            required:
+            - date
+            - deals
+      required:
+      - users
+      - blockedUsers
+      - activeAds
+      - activeDeals
+      - openDisputes
+      - completedDeals
+      - volume
+      - daily
