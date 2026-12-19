@@ -5,6 +5,7 @@ using Prychal.Api.Auth;
 using Prychal.Api.Contracts;
 using Prychal.Api.Data;
 using Prychal.Api.Domain;
+using Prychal.Api.Market;
 
 namespace Prychal.Api.Controllers;
 
@@ -50,6 +51,7 @@ public sealed class AdminUsersController(AppDbContext db, UserProfiles profiles)
             return BadRequest(new ErrorResponse("Причина блокування: від 5 до 200 символів"));
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await MarketState.LockAsync(db, ct);
         var updated = await db.Users.Where(u => u.Id == userId && !u.Blocked && u.Role != Roles.Admin)
             .ExecuteUpdateAsync(set => set.SetProperty(u => u.Blocked, true)
                 .SetProperty(u => u.BlockReason, reason).SetProperty(u => u.LastSeenAt, (DateTimeOffset?)null), ct);

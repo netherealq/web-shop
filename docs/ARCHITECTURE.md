@@ -146,9 +146,10 @@ backend/Prychal.Api/
   Data/         DbContext, конфігурація, bootstrap, міграція
   Auth/         правила паролів, сесії, authentication handler
   Contracts/    request/response DTO
-  Controllers/ маршрути auth та admin/users
+  Market/       транзакції, проєкції, повернення резерву та таймер угод
+  Controllers/ маршрути auth, ads, deals та admin
   Program.cs    реєстрація сервісів і middleware
-backend/tests/ HTTP smoke test
+backend/tests/ HTTP smoke-тести автентифікації та ринку
 frontend/      наявний React-застосунок (не змінено)
 ```
 
@@ -168,5 +169,4 @@ dotnet ef database update
 Після застосування у спільній БД створюйте нову міграцію, не змінюйте історію.
 
 ## 7. Статус
-Backend-код і файли конфігурації підготовлено. Збірку, виконання міграцій і HTTP smoke test має підтвердити
-Docker / CI: у середовищі підготовки не були доступні .NET SDK та PostgreSQL. API ринку та угод не реалізовано.
+Усі маршрути наявного React-інтерфейсу реалізовано. PostgreSQL транзакційно фіксує стан угоди та зміну умовного залишку. Перевірки відтворюються на окремій БД; GitHub Actions запускає smoke-тести і HTTP-сценарій фронтенду через Docker Compose.

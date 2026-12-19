@@ -7,6 +7,7 @@ using Npgsql;
 using Prychal.Api.Auth;
 using Prychal.Api.Data;
 using Prychal.Api.Domain;
+using Prychal.Api.Market;
 
 var builder = WebApplication.CreateBuilder(args);
 var cfg = builder.Configuration;
@@ -31,6 +32,8 @@ builder.Services.Configure<PasswordHasherOptions>(o => o.IterationCount = 210_00
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<UserProfiles>();
+builder.Services.AddScoped<MarketState>();
+builder.Services.AddHostedService<DealExpiryWorker>();
 builder.Services.AddControllers();
 builder.Services.AddProblemDetails();
 builder.Services.AddAuthentication(SessionService.Scheme)
@@ -77,8 +80,9 @@ builder.Services.AddOpenApi(o =>
         {
             if (path.Key is "/api/auth/login" or "/api/auth/register" or "/health") continue;
             if (path.Value.Operations is null) continue;
-            foreach (var operation in path.Value.Operations.Values)
+            foreach (var (method, operation) in path.Value.Operations)
             {
+                if (path.Key == "/api/ads" && method == HttpMethod.Get) continue;
                 operation.Security ??= [];
                 operation.Security.Add(new OpenApiSecurityRequirement
                 {
