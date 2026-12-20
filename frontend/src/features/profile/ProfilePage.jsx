@@ -77,7 +77,7 @@ export default function ProfilePage() {
           </p>
           <p className="mt-1 text-sm text-muted">З нами з {memberSince}</p>
         </div>
-        <div className="flex gap-8 text-sm">
+        <div className="flex w-full gap-8 text-sm sm:w-auto">
           <div><p className="text-muted">Угод усього</p><p className="text-lg font-semibold">{user.deals}</p></div>
           <div><p className="text-muted">Успішних</p><p className="text-lg font-semibold">{user.rate != null ? `${user.rate}%` : '—'}</p></div>
         </div>

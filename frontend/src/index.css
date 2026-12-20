@@ -37,6 +37,15 @@ dialog[open] { animation: dialog-in .15s ease-out; }
 .live-dot { animation: ping-soft 2s ease-out infinite; }
 .rise { animation: rise .35s ease-out both; }
 
+@media (max-width: 639px) {
+  .stack-table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; width: 100%; }
+  .stack-table { min-width: 0 !important; }
+  .stack-table thead { display: none; }
+  .stack-table tr { padding: .5rem 0; }
+  .stack-table td { padding-top: .25rem; padding-bottom: .25rem; text-align: left; }
+  .stack-table td[data-label]::before { content: attr(data-label) ": "; color: var(--color-muted); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .toast-in, dialog[open], .live-dot, .rise { animation: none; }
   * { transition-duration: .01ms !important; }

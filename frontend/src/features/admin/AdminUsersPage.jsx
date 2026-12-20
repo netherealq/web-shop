@@ -43,7 +43,7 @@ export default function AdminUsersPage() {
       </div>
       <div className="overflow-x-auto rounded-lg border border-line bg-surface">
         {isLoading ? <Loading /> : error ? <div className="p-4"><ErrorNote error={error} /></div> : !data.length ? <Empty title="Користувачів не знайдено" /> : (
-          <table className="w-full min-w-[820px] text-left text-sm">
+          <table className="stack-table w-full min-w-[820px] text-left text-sm">
             <thead className="text-muted">
               <tr className="border-b border-line">
                 <th className="px-4 py-3 font-normal">Користувач</th>
@@ -66,9 +66,9 @@ export default function AdminUsersPage() {
                       </span>
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-muted">{fmtDate(u.createdAt)}</td>
-                  <td className="px-4 py-3">{u.deals}{u.rate != null && <span className="text-muted"> · {u.rate}%</span>}</td>
-                  <td className="px-4 py-3">{u.activeAds}</td>
+                  <td data-label="Реєстрація" className="px-4 py-3 text-muted">{fmtDate(u.createdAt)}</td>
+                  <td data-label="Угоди" className="px-4 py-3">{u.deals}{u.rate != null && <span className="text-muted"> · {u.rate}%</span>}</td>
+                  <td data-label="Оголошення" className="px-4 py-3">{u.activeAds}</td>
                   <td className="px-4 py-3">
                     {u.blocked ? <span className="text-sell" title={u.blockReason}>Заблокований</span> : <span className="text-buy">Активний</span>}
                     {u.blocked && <p className="max-w-[220px] text-xs break-words text-muted">{u.blockReason}</p>}

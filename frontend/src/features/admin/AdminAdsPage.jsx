@@ -26,7 +26,7 @@ export default function AdminAdsPage() {
       </div>
       <div className="overflow-x-auto rounded-lg border border-line bg-surface">
         {isLoading ? <Loading /> : error ? <div className="p-4"><ErrorNote error={error} /></div> : !data.length ? <Empty title="Оголошень немає" /> : (
-          <table className="w-full min-w-[820px] text-left text-sm">
+          <table className="stack-table w-full min-w-[820px] text-left text-sm">
             <thead className="text-muted">
               <tr className="border-b border-line">
                 <th className="px-4 py-3 font-normal">Автор</th>
@@ -42,7 +42,7 @@ export default function AdminAdsPage() {
                 <tr key={ad.id} className="transition hover:bg-raised/20">
                   <td className="px-4 py-3"><span className="flex items-center gap-2"><Avatar name={ad.username} size={28} />{ad.username}</span></td>
                   <td className={`px-4 py-3 font-medium ${ad.side === 'sell' ? 'text-sell' : 'text-buy'}`}>{ad.side === 'sell' ? 'Продаж' : 'Купівля'} {ad.asset}</td>
-                  <td className="px-4 py-3">{fmt(ad.price)} {ad.fiat}</td>
+                  <td data-label="Ціна" className="px-4 py-3">{fmt(ad.price)} {ad.fiat}</td>
                   <td className="px-4 py-3"><div>{fmt(ad.amount, 6)} {ad.asset}</div><div className="text-xs text-muted">{fmt(ad.minLimit)} – {fmt(ad.maxLimit)} {ad.fiat}</div></td>
                   <td className="px-4 py-3">{ad.status === 'active' ? <span className="text-buy">Активне</span> : <span className="text-muted">Закрите</span>}</td>
                   <td className="px-4 py-3 text-right">{ad.status === 'active' && <Button variant="danger" onClick={() => setTarget(ad)}>Закрити</Button>}</td>

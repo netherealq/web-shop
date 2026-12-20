@@ -33,7 +33,7 @@ export default function MyAdsPage() {
             Розмістіть пропозицію, і її побачать на ринку.
           </Empty>
         ) : (
-          <table className="w-full min-w-[680px] text-left text-sm">
+          <table className="stack-table w-full min-w-[680px] text-left text-sm">
             <thead className="text-muted">
               <tr className="border-b border-line">
                 <th className="px-4 py-3 font-normal">Тип</th>
@@ -48,9 +48,9 @@ export default function MyAdsPage() {
               {data.map((ad) => (
                 <tr key={ad.id} className="transition hover:bg-raised/20">
                   <td className={`px-4 py-4 font-medium ${ad.side === 'sell' ? 'text-sell' : 'text-buy'}`}>{ad.side === 'sell' ? 'Продаж' : 'Купівля'} {ad.asset}</td>
-                  <td className="px-4 py-4">{fmt(ad.price)} {ad.fiat}</td>
-                  <td className="px-4 py-4">{fmt(ad.amount, 6)} {ad.asset}</td>
-                  <td className="px-4 py-4 text-muted">{fmt(ad.minLimit)} – {fmt(ad.maxLimit)} {ad.fiat}</td>
+                  <td data-label="Ціна" className="px-4 py-4">{fmt(ad.price)} {ad.fiat}</td>
+                  <td data-label="Залишок" className="px-4 py-4">{fmt(ad.amount, 6)} {ad.asset}</td>
+                  <td data-label="Ліміти" className="px-4 py-4 text-muted">{fmt(ad.minLimit)} – {fmt(ad.maxLimit)} {ad.fiat}</td>
                   <td className="px-4 py-4">{ad.status === 'active' ? <span className="text-buy">Активне</span> : <span className="text-muted">Закрите</span>}</td>
                   <td className="space-x-2 px-4 py-4 text-right whitespace-nowrap">
                     <Button variant="ghost" disabled={toggle.isPending} onClick={() => toggle.mutate({ id: ad.id, status: ad.status === 'active' ? 'closed' : 'active' })}>

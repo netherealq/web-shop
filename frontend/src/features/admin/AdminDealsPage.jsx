@@ -17,7 +17,7 @@ export default function AdminDealsPage() {
       </div>
       <div className="overflow-x-auto rounded-lg border border-line bg-surface">
         {isLoading ? <Loading /> : error ? <div className="p-4"><ErrorNote error={error} /></div> : !data.length ? <Empty title="Угод немає" /> : (
-          <table className="w-full min-w-[760px] text-left text-sm">
+          <table className="stack-table w-full min-w-[760px] text-left text-sm">
             <thead className="text-muted">
               <tr className="border-b border-line">
                 <th className="px-4 py-3 font-normal">Угода</th>
@@ -31,10 +31,10 @@ export default function AdminDealsPage() {
               {data.map((d) => (
                 <tr key={d.id} className="transition hover:bg-raised/30">
                   <td className="px-4 py-3"><Link to={`/deals/${d.id}`} className="font-medium hover:text-accent hover:underline">{fmt(d.amountCrypto, 6)} {d.asset}</Link></td>
-                  <td className="px-4 py-3">{fmt(d.amountFiat)} {d.fiat}</td>
-                  <td className="px-4 py-3 text-muted">{d.buyerName} → {d.sellerName}</td>
+                  <td data-label="Сума" className="px-4 py-3">{fmt(d.amountFiat)} {d.fiat}</td>
+                  <td data-label="Покупець → Продавець" className="px-4 py-3 text-muted">{d.buyerName} → {d.sellerName}</td>
                   <td className="px-4 py-3"><StatusMark status={d.status} /></td>
-                  <td className="px-4 py-3 text-muted">{fmtDate(d.createdAt)}</td>
+                  <td data-label="Створено" className="px-4 py-3 text-muted">{fmtDate(d.createdAt)}</td>
                 </tr>
               ))}
             </tbody>

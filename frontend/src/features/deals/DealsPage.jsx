@@ -31,7 +31,7 @@ export default function DealsPage() {
             {tab === 'active' ? (<>Оберіть оголошення <Link to="/" className="text-accent hover:underline">на ринку</Link>, щоб почати угоду.</>) : 'Завершені та скасовані угоди зʼявляться тут.'}
           </Empty>
         ) : (
-          <table className="w-full min-w-[680px] text-left text-sm">
+          <table className="stack-table w-full min-w-[680px] text-left text-sm">
             <thead className="text-muted">
               <tr className="border-b border-line">
                 <th className="px-4 py-3 font-normal">Угода</th>
@@ -51,10 +51,10 @@ export default function DealsPage() {
                         {isBuyer ? 'Купівля' : 'Продаж'} {fmt(d.amountCrypto, 6)} {d.asset}
                       </Link>
                     </td>
-                    <td className="px-4 py-4">{fmt(d.amountFiat)} {d.fiat}</td>
-                    <td className="px-4 py-4 text-muted">{isBuyer ? d.sellerName : d.buyerName}</td>
+                    <td data-label="Сума" className="px-4 py-4">{fmt(d.amountFiat)} {d.fiat}</td>
+                    <td data-label="Контрагент" className="px-4 py-4 text-muted">{isBuyer ? d.sellerName : d.buyerName}</td>
                     <td className="px-4 py-4"><StatusMark status={d.status} /></td>
-                    <td className="px-4 py-4 text-muted">{fmtDate(d.createdAt)}</td>
+                    <td data-label="Створено" className="px-4 py-4 text-muted">{fmtDate(d.createdAt)}</td>
                   </tr>
                 )
               })}
