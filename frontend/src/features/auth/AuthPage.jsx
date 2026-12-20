@@ -81,7 +81,7 @@ export default function AuthPage({ mode }) {
           {isRegister ? 'Вже є акаунт? ' : 'Ще немає акаунта? '}
           <Link to={isRegister ? '/login' : '/register'} className="text-accent hover:underline">{isRegister ? 'Увійти' : 'Зареєструватися'}</Link>
         </p>
-        {!isRegister && (
+        {!isRegister && import.meta.env.VITE_USE_MOCKS !== 'false' && (
           <div className="mt-6 border-t border-line pt-4 text-xs text-muted">
             <p className="mb-1">Тестові акаунти:</p>
             <p>alice / alice12345 · bob / bob12345 · admin / admin12345</p>
