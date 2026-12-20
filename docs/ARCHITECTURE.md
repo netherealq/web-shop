@@ -12,7 +12,7 @@
 flowchart LR
     UI[React + Vite] -->|HTTP REST / JSON| API[ASP.NET Core Web API]
     API --> Auth[Автентифікація і ролі]
-    API --> Market[Оголошення, угоди, чат · заплановано]
+    API --> Market[Оголошення, угоди, чат]
     API --> Admin[Адміністрування]
     Auth --> EF[EF Core / Npgsql]
     Market --> EF
@@ -150,7 +150,7 @@ backend/Prychal.Api/
   Controllers/ маршрути auth, ads, deals та admin
   Program.cs    реєстрація сервісів і middleware
 backend/tests/ HTTP smoke-тести автентифікації та ринку
-frontend/      наявний React-застосунок (не змінено)
+frontend/      React-застосунок, підключений до API
 ```
 
 ## 6. Міграції

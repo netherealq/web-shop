@@ -4,8 +4,9 @@
 Платформа імітує обмін криптовалюти між користувачами. Реальних переказів, гаманців, custody або платіжних інтеграцій немає.
 
 ## Поточний стан
-- Початковий frontend у `frontend/` (збережено без змін).
+- Frontend (React + Vite + Tailwind) підключено до backend.
 - Backend: PostgreSQL і міграції, автентифікація, профілі, оголошення, навчальні угоди, чат, арбітраж та статистика.
+- Адмін-панель: користувачі, оголошення, угоди та спори.
 - Угода резервує умовний залишок, а неоплачена угода скасовується через 15 хвилин. Учасники не переказують гроші.
 
 ## Швидкий старт (Linux)
@@ -22,6 +23,16 @@ docker compose logs -f api
 - Swagger UI: http://localhost:7001/swagger
 - OpenAPI: http://localhost:7001/openapi/v1.json
 
+## Швидкий старт (Windows)
+Потрібні Docker Desktop і Node.js. Команди для PowerShell:
+```powershell
+Copy-Item .env.example .env
+notepad .env
+docker compose up --build -d
+docker compose logs -f api
+```
+У `.env` установіть `POSTGRES_PASSWORD` і `ADMIN_PASSWORD` (пароль адміністратора 8–64 символи, літери й цифри).
+
 Без Docker для API: .NET SDK 10, PostgreSQL 17, змінна `ConnectionStrings__DefaultConnection` або `Database__Password`; запуск з `backend/Prychal.Api`: `Database__ApplyMigrations=true dotnet run`.
 Admin: задайте `Admin__Username` і `Admin__Password` або залиште обидві змінні порожніми, якщо адміністратор не потрібен.
 
@@ -31,7 +42,7 @@ cd frontend
 npm ci
 npm run dev
 ```
-За замовчуванням продовжуйте використовувати моки. Для роботи з локальним API створіть **frontend/.env.local**:
+Без запущеного backend frontend працює на моках. Для роботи з локальним API створіть **frontend/.env.local** (приклад у `frontend/.env.example`):
 ```dotenv
 VITE_USE_MOCKS=false
 VITE_PROXY_TARGET=http://localhost:7001
