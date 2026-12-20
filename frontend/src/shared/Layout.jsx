@@ -25,9 +25,9 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center gap-6 px-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 px-4 sm:flex-nowrap sm:justify-start">
           <Link to="/" className="py-3" aria-label="Причал — на головну"><Logo /></Link>
-          <nav className="flex flex-1 gap-5 overflow-x-auto">
+          <nav className="order-last flex w-full gap-5 overflow-x-auto border-t border-line sm:order-none sm:w-auto sm:flex-1 sm:border-t-0">
             <NavLink to="/" end className={link}>Ринок</NavLink>
             {user && !isAdmin && <NavLink to="/my-ads" className={link}>Мої оголошення</NavLink>}
             {user && !isAdmin && <NavLink to="/deals" className={link}>Угоди <Count n={activeDeals} /></NavLink>}

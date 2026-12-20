@@ -121,8 +121,8 @@ function AdRow({ ad, open, userSide, own, readOnly, onAction }) {
   const a = ad.author
   return (
     <>
-      <tr className={`transition ${open ? 'bg-raised/30' : 'hover:bg-raised/20'}`}>
-        <td className="px-4 py-4">
+      <tr className={`block py-2 transition sm:table-row sm:py-0 ${open ? 'bg-raised/30' : 'hover:bg-raised/20'}`}>
+        <td className="block px-4 py-1.5 sm:table-cell sm:py-4">
           <div className="flex items-center gap-3">
             <Avatar name={ad.username} online={a.online} />
             <div>
@@ -131,17 +131,17 @@ function AdRow({ ad, open, userSide, own, readOnly, onAction }) {
             </div>
           </div>
         </td>
-        <td className="px-4 py-4"><span className="text-base font-semibold">{fmt(ad.price)}</span> <span className="text-muted">{ad.fiat}</span></td>
-        <td className="px-4 py-4">
+        <td className="block px-4 py-1.5 sm:table-cell sm:py-4"><span className="text-base font-semibold">{fmt(ad.price)}</span> <span className="text-muted">{ad.fiat}</span></td>
+        <td className="block px-4 py-1.5 sm:table-cell sm:py-4">
           <div>{fmt(ad.amount, 6)} {ad.asset}</div>
           <div className="text-xs text-muted">{fmt(ad.minLimit)} – {fmt(ad.maxLimit)} {ad.fiat}</div>
         </td>
-        <td className="px-4 py-4">
+        <td className="block px-4 py-1.5 sm:table-cell sm:py-4">
           <div className="flex flex-wrap gap-1.5">
             {ad.paymentMethods.map((p) => <span key={p} className="rounded border border-line px-2 py-0.5 text-xs text-muted">{p}</span>)}
           </div>
         </td>
-        <td className="px-4 py-4 text-right">
+        <td className="block px-4 py-1.5 sm:table-cell sm:py-4 sm:text-right">
           {own ? <span className="text-sm text-muted">Ваше</span> : readOnly ? null : (
             <Button variant={userSide === 'buy' ? 'buy' : 'sell'} onClick={onAction}>
               {open ? 'Згорнути' : userSide === 'buy' ? 'Купити' : 'Продати'}
@@ -149,7 +149,7 @@ function AdRow({ ad, open, userSide, own, readOnly, onAction }) {
           )}
         </td>
       </tr>
-      {open && <tr><td colSpan={5} className="p-0"><TradePanel ad={ad} userSide={userSide} /></td></tr>}
+      {open && <tr className="block sm:table-row"><td colSpan={5} className="block p-0 sm:table-cell"><TradePanel ad={ad} userSide={userSide} /></td></tr>}
     </>
   )
 }
@@ -194,8 +194,8 @@ export default function AdsPage() {
             Змініть валюту, спосіб оплати або суму. Або розмістіть власну пропозицію.
           </Empty>
         ) : (
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="text-muted">
+          <table className="block w-full text-left text-sm sm:table sm:min-w-[760px]">
+            <thead className="hidden text-muted sm:table-header-group">
               <tr className="border-b border-line">
                 <th className="px-4 py-3 font-normal">Автор</th>
                 <th className="px-4 py-3 font-normal">Ціна</th>
@@ -204,7 +204,7 @@ export default function AdsPage() {
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="block divide-y divide-line sm:table-row-group">
               {data.map((ad) => (
                 <Fragment key={ad.id}>
                   <AdRow ad={ad} open={openId === ad.id} userSide={userSide} own={ad.userId === user?.id} readOnly={user?.role === 'admin'} onAction={() => onAction(ad)} />
