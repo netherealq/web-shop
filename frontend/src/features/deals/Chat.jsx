@@ -12,7 +12,7 @@ export default function Chat({ dealId, closed }) {
   const qc = useQueryClient()
   const toast = useToast()
   const [text, setText] = useState('')
-  const endRef = useRef(null)
+  const listRef = useRef(null)
   const { data = [] } = useQuery({ queryKey: ['messages', dealId], queryFn: () => dealsApi.messages(dealId), refetchInterval: 3000 })
   const send = useMutation({
     mutationFn: (t) => dealsApi.send(dealId, t),
@@ -20,7 +20,7 @@ export default function Chat({ dealId, closed }) {
     onError: (e) => toast.error(e.message),
   })
 
-  useEffect(() => { endRef.current?.scrollIntoView({ block: 'end' }) }, [data.length])
+  useEffect(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight }, [data.length])
 
   const submit = (e) => {
     e.preventDefault()
@@ -31,7 +31,7 @@ export default function Chat({ dealId, closed }) {
   return (
     <div className="flex h-[500px] flex-col rounded-lg border border-line bg-surface">
       <div className="border-b border-line px-4 py-3 text-sm font-medium">Чат угоди</div>
-      <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
+      <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
         {data.map((m) =>
           m.system ? (
             <p key={m.id} className="border-l-2 border-accent/60 pl-3 text-sm text-muted">{m.text}</p>
@@ -42,7 +42,6 @@ export default function Chat({ dealId, closed }) {
             </div>
           ),
         )}
-        <div ref={endRef} />
       </div>
       <form onSubmit={submit} className="space-y-1 border-t border-line p-3">
         <div className="flex gap-2">
